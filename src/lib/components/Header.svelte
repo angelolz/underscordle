@@ -19,7 +19,6 @@
         firstTimeHelp = $bindable(),
         saveSettings,
         songList,
-        albums,
     } = $props();
     let showHelpModal = $state(false);
     let showSettingsModal = $state(false);
@@ -90,4 +89,4 @@
 
 <SettingsModal bind:showSettingsModal bind:volume bind:theme {saveSettings} />
 
-<SonglistModal bind:showSongListModal {songList} {albums} />
+<SonglistModal {songList} bind:showSongListModal />

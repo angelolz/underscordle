@@ -14,7 +14,6 @@ const DIRS = {
     data: path.resolve('out/data'),
     art: path.resolve('out/covers'),
     dailies: path.resolve('out/dailies'),
-    challenges: path.resolve('out/challenges'),
 };
 
 async function main() {
@@ -33,7 +32,7 @@ async function main() {
                 break;
 
             case 'pull-challenges':
-                await syncPull(BUCKETS.challenges, '', DIRS.challenges);
+                await syncPull(BUCKETS.challenges, '', DIRS.dailies);
                 break;
 
             case 'push-data':
