@@ -86,9 +86,20 @@ jobs:
                   DATA_DIR: ./out/data
                   OUTPUT_DIR: ./out/dailies
 
+            - name: Check for snippets
+              id: snippets
+              shell: bash
+              run: |
+                if find out/dailies -type f -name '*.opus' -print -quit | grep -q .; then
+                    echo "exists=true" >> "$GITHUB_OUTPUT"
+                else
+                    echo "exists=false" >> "$GITHUB_OUTPUT"
+                fi
+
             - name: Push Snippets to R2
+              if: steps.snippets.outputs.exists == 'true'
               run: node scripts/sync-r2.js push-challenges
               env:
-                  R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-                  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-                  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+                R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+                R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+                R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
