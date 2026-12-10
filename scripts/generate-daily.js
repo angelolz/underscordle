@@ -79,7 +79,7 @@ async function getPreviousSongIds(dateArg) {
             try {
                 const metaResponse = await fetch(`${BUCKET_URL}/${date}/meta.json`);
                 if (!metaResponse.ok) {
-                    console.log(`   Failed to get meta.json for ${date}, response not ok`);
+                    console.log(`   Failed to get meta.json for ${date}, status: ${metaResponse.status}`);
                     return;
                 }
 
@@ -97,10 +97,33 @@ async function getPreviousSongIds(dateArg) {
     return previousSongsSet;
 }
 
+async function checkChallengeExists(dateArg) {
+    const metaResponse = await fetch(`${BUCKET_URL}/${dateArg}/meta.json`);
+
+    if(metaResponse.status === 404) return false;
+    if(!metaResponse.ok) {
+        throw new Error(`Failed to check challenge: status ${metaResponse.status}`)
+    }
+
+    try {
+        const meta = await metaResponse.json();
+        return meta?.date === dateArg &&
+            Array.isArray(meta.rounds) &&
+            meta.rounds.length > 0
+    } catch {
+        return false;
+    }
+}
+
 async function generateDaily() {
     try {
         const dateArg = process.argv[2] || TODAY_DATE;
         console.log(`Generating challenge for: ${dateArg}`);
+
+        if(await checkChallengeExists(dateArg)) {
+            console.log("Skipping generating challenge, challege already exists");
+            return;
+        }
 
         console.log(`Retrieving songs for last ${DEDUPLICATE_DAYS} days of challenges...`);
         const previousSongsSet = await getPreviousSongIds(dateArg);
