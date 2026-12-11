@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { Song } from '$lib/interfaces';
-    import { CHALLENGES_URL, GUESSES_PER_ROUND, MAX_ROUNDS } from '$lib/statics';
+    import { GUESSES_PER_ROUND, MAX_ROUNDS } from '$lib/statics';
     import AudioCard from './AudioCard.svelte';
     import SongCard from './SongCard.svelte';
     const {
@@ -62,7 +62,7 @@
             isActive={i <= gameState.roundGuesses[gameState.currentRound].length}
             guesses={gameState.roundGuesses[gameState.currentRound]}
             result={gameState.roundStatuses[gameState.currentRound] || null}
-            src={`${CHALLENGES_URL}/${date}/round-${gameState.currentRound + 1}-guess-${i + 1}.opus`}
+            src={`/clue/${date}/${gameState.currentRound + 1}/${i + 1}`}
             {searcher}
             {submitGuess}
             {player}

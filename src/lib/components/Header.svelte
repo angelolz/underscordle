@@ -18,7 +18,7 @@
         theme = $bindable(),
         firstTimeHelp = $bindable(),
         saveSettings,
-        songList,
+        songList
     } = $props();
     let showHelpModal = $state(false);
     let showSettingsModal = $state(false);
