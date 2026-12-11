@@ -2,7 +2,7 @@ name: Daily Challenges
 
 on:
     schedule:
-        - cron: '0 12 * * *'
+        - cron: '14 12 * * *'
     workflow_dispatch:
         inputs:
             target_date:
@@ -37,11 +37,48 @@ jobs:
             - name: Install dependencies
               run: pnpm install
 
+            - name: Resolve target date
+              id: target
+              shell: bash
+              run: |
+                  START_DATE="${{ github.event.inputs.start_date }}"
+                  END_DATE="${{ github.event.inputs.end_date }}"
+                  TARGET_DATE="${{ github.event.inputs.target_date }}"
+
+                  if [ -n "$START_DATE" ] && [ -n "$END_DATE" ]; then
+                      echo "is_range=true" >> "$GITHUB_OUTPUT"
+                  else
+                      if [ -z "$TARGET_DATE" ]; then
+                          TARGET_DATE=$(date -d "tomorrow" +%Y-%m-%d)
+                      fi
+                      echo "is_range=false" >> "$GITHUB_OUTPUT"
+                      echo "target_date=$TARGET_DATE" >> "$GITHUB_OUTPUT"
+                      echo "Target date: $TARGET_DATE"
+                  fi
+
+            - name: Check whether daily already exists
+              id: daily_check
+              if: steps.target.outputs.is_range != 'true'
+              run: |
+                  EXISTS=$(node scripts/check-daily.js "${{ steps.target.outputs.target_date }}")
+                  echo "exists=$EXISTS" >> "$GITHUB_OUTPUT"
+                  if [ "$EXISTS" = "true" ]; then
+                      echo "Daily challenge already exists; skipping generation."
+                  else
+                      echo "Daily challenge does not exist; continuing."
+                  fi
+              env:
+                  R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+                  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+                  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+
             - name: Install ffmpeg
+              if: steps.target.outputs.is_range == 'true' || steps.daily_check.outputs.exists != 'true'
               run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
             - name: Restore cache
               id: cache-restore
+              if: steps.target.outputs.is_range == 'true' || steps.daily_check.outputs.exists != 'true'
               uses: actions/cache@v5
               with:
                   path: |
@@ -52,7 +89,7 @@ jobs:
                   restore-keys: underscordle-cache-
 
             - name: Pull Masters & Data from R2
-              if: steps.cache-restore.outputs.cache-matched-key == ''
+              if: steps.target.outputs.is_range == 'true' || steps.daily_check.outputs.exists != 'true'
               run: |
                   node scripts/sync-r2.js pull-masters
                   node scripts/sync-r2.js pull-data
@@ -62,6 +99,7 @@ jobs:
                   R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
 
             - name: Generate Snippets
+              if: steps.target.outputs.is_range == 'true' || steps.daily_check.outputs.exists != 'true'
               run: |
                   START_DATE="${{ github.event.inputs.start_date }}"
                   END_DATE="${{ github.event.inputs.end_date }}"
@@ -77,7 +115,7 @@ jobs:
                       done
                   else
                       if [ -z "$TARGET_DATE" ]; then
-                          TARGET_DATE=$(date -d "tomorrow" +%Y-%m-%d)
+                          TARGET_DATE="${{ steps.target.outputs.target_date }}"
                       fi
                       echo "Generating for date: $TARGET_DATE"
                       node scripts/generate-daily.js "$TARGET_DATE"
@@ -87,7 +125,19 @@ jobs:
                   DATA_DIR: ./out/data
                   OUTPUT_DIR: ./out/dailies
 
+            - name: Check for snippets
+              id: snippets
+              if: steps.target.outputs.is_range == 'true' || steps.daily_check.outputs.exists != 'true'
+              shell: bash
+              run: |
+                  if find out/dailies -type f -name '*.opus' -print -quit | grep -q .; then
+                      echo "exists=true" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "exists=false" >> "$GITHUB_OUTPUT"
+                  fi
+
             - name: Push Snippets to R2
+              if: (steps.target.outputs.is_range == 'true' || steps.daily_check.outputs.exists != 'true') && steps.snippets.outputs.exists == 'true'
               run: node scripts/sync-r2.js push-challenges
               env:
                   R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}

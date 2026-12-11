@@ -66,22 +66,10 @@
     });
 
     $effect(() => {
-        if (!date) {
-            loading = false;
-            return;
-        }
-
         loading = true;
 
-        // untrack to prevent this effect from reacting to the changes we make inside it
+        //load stats
         untrack(() => {
-            showResults = false;
-
-            gameState.currentRound = 0;
-            gameState.roundGuesses = Array.from({ length: MAX_ROUNDS }, () => []);
-            gameState.roundStatuses = Array(MAX_ROUNDS).fill('playing');
-            gameState.hasSaved = false;
-
             //get stats
             const savedStats = localStorage.getItem('underscordle-stats');
             if (savedStats) {
@@ -103,6 +91,8 @@
                                 ? statsParsed.lastChallengeCompletedDate
                                 : '';
 
+                        if(!dailyMeta) return;
+
                         if (stats.lastChallengeCompletedDate !== '') {
                             const today = getTodayDate();
                             const diff = Math.round(
@@ -117,6 +107,20 @@
                     console.error('Failed to parse stats:', e);
                 }
             }
+        });
+
+        if (!date) {
+            loading = false;
+            return;
+        }
+
+        untrack(() => {
+            showResults = false;
+
+            gameState.currentRound = 0;
+            gameState.roundGuesses = Array.from({ length: MAX_ROUNDS }, () => []);
+            gameState.roundStatuses = Array(MAX_ROUNDS).fill('playing');
+            gameState.hasSaved = false;
 
             //get save data for current date
             const savedGameData = localStorage.getItem(`underscordle-${date}`);

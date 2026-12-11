@@ -79,7 +79,9 @@ async function getPreviousSongIds(dateArg) {
             try {
                 const metaResponse = await fetch(`${BUCKET_URL}/${date}/meta.json`);
                 if (!metaResponse.ok) {
-                    console.log(`   Failed to get meta.json for ${date}, response not ok`);
+                    console.log(
+                        `   Failed to get meta.json for ${date}, status: ${metaResponse.status}`
+                    );
                     return;
                 }
 
@@ -101,7 +103,6 @@ async function generateDaily() {
     try {
         const dateArg = process.argv[2] || TODAY_DATE;
         console.log(`Generating challenge for: ${dateArg}`);
-
         console.log(`Retrieving songs for last ${DEDUPLICATE_DAYS} days of challenges...`);
         const previousSongsSet = await getPreviousSongIds(dateArg);
 
