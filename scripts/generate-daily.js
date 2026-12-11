@@ -154,12 +154,15 @@ async function generateDaily() {
                         startTime = 0;
                     }
 
-                    const volume = await getMeanVolume(masterPath, startTime, config.duration);
-                    if (volume >= VOLUME_THRESHOLD) {
-                        validatedSnippets.push({ ...config, startTime });
-                        snippetOk = true;
-                        break;
+                    if (config.type !== 'start') {
+                        const volume = await getMeanVolume(masterPath, startTime, config.duration);
+                        if (volume >= VOLUME_THRESHOLD) {
+                            validatedSnippets.push({ ...config, startTime });
+                            snippetOk = true;
+                            break;
+                        }
                     }
+
                     console.log(
                         `  - [${song.title}] Snippet ${config.id} too quiet (${volume}dB) at ${startTime.toFixed(2)}s. Retry ${retry + 1}/${MAX_RETRIES}`
                     );
