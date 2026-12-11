@@ -13,5 +13,11 @@
             "database_id": "c2b4eab7-5a65-4d93-b7c4-bf1f28159629",
             "migrations_dir": "./drizzle"
         }
+    ],
+    "r2_buckets": [
+        {
+            "binding": "CHALLENGES",
+            "bucket_name": "underscordle-challenges"
+        }
     ]
 }

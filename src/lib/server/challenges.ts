@@ -1,5 +1,5 @@
 import type { DailyMeta, Song } from '$lib/interfaces';
-import { ASSETS_URL, CHALLENGES_URL, GUESSES_PER_ROUND, MAX_ROUNDS } from '$lib/statics';
+import { ASSETS_URL, GUESSES_PER_ROUND, MAX_ROUNDS } from '$lib/statics';
 import type { DrizzleD1Database } from 'drizzle-orm/d1';
 import { challengeStats } from './db/schema';
 import { eq, sql } from 'drizzle-orm';
@@ -39,7 +39,7 @@ export async function loadChallengeByDate(
     fetchFn: typeof fetch,
     date: string
 ): Promise<DailyMeta | null> {
-    const res = await fetchFn(`${CHALLENGES_URL}/${date}/meta.json`);
+    const res = await fetchFn(`/daily/${date}`);
 
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`Failed to load challenge metadata for ${date}`);

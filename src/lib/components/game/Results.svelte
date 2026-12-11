@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { Guess, GuessStatus, Song, Tip } from '$lib/interfaces';
-    import { CHALLENGES_URL, MAX_ROUNDS, GUESSES_PER_ROUND, SITE } from '$lib/statics';
+    import { MAX_ROUNDS, GUESSES_PER_ROUND, SITE } from '$lib/statics';
     import { AngleLeftOutline, LightbulbOutline, ShareNodesOutline } from 'flowbite-svelte-icons';
     import AlbumArt from './AlbumArt.svelte';
     import ResultIcon from './ResultIcon.svelte';
@@ -175,7 +175,7 @@
                         {#each { length: GUESSES_PER_ROUND } as _, j (j)}
                             <ResultIcon
                                 status={gameState.roundGuesses[i][j]?.status}
-                                src={`${CHALLENGES_URL}/${date}/round-${i + 1}-guess-${j + 1}.opus`}
+                                src={`/clue/${date}/${i + 1}/${j + 1}`}
                                 {player}
                             />
                         {/each}
