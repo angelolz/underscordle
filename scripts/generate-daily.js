@@ -212,6 +212,7 @@ async function generateDaily() {
                         .output(outputPath)
                         .audioCodec('libopus')
                         .outputFormat('opus')
+                        .addOption('-map_metadata', '-1')
                         .on('end', resolve)
                         .on('error', (err) => {
                             console.error(`Error processing snippet ${outputName}:`, err);
