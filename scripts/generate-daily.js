@@ -145,7 +145,7 @@ async function generateDaily() {
                 let startTime = 0;
                 let snippetOk = false;
 
-                for (let retry = 0; retry <= MAX_RETRIES; retry++) {
+                for (let retry = 0; retry < MAX_RETRIES; retry++) {
                     if (config.type === 'random' || retry > 0) {
                         const min = song.duration * 0.1;
                         const max = song.duration * 0.9 - config.duration;
@@ -154,13 +154,11 @@ async function generateDaily() {
                         startTime = 0;
                     }
 
-                    if (config.type !== 'start') {
-                        const volume = await getMeanVolume(masterPath, startTime, config.duration);
-                        if (volume >= VOLUME_THRESHOLD) {
-                            validatedSnippets.push({ ...config, startTime });
-                            snippetOk = true;
-                            break;
-                        }
+                    const volume = await getMeanVolume(masterPath, startTime, config.duration);
+                    if (volume >= VOLUME_THRESHOLD || config.type === 'start') {
+                        validatedSnippets.push({ ...config, startTime });
+                        snippetOk = true;
+                        break;
                     }
 
                     console.log(
