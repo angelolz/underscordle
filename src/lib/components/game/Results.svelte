@@ -55,9 +55,11 @@
 
     async function copyResults() {
         const text: string[] = [];
-        text.push(
-            `underscordle #${day} - ${points === MAX_ROUNDS * GUESSES_PER_ROUND ? '👑' : `${points}/${MAX_ROUNDS * GUESSES_PER_ROUND}${isToday && stats.currentStreak >= 3 ? ' - 🔥 ' + stats.currentStreak : ''}`}`
-        );
+        console.log("istoday:" + isToday);
+        console.log("current streak: " + stats.currentStreak);
+        const scoreText = `${points === MAX_ROUNDS * GUESSES_PER_ROUND ? '👑' : `${points}/${MAX_ROUNDS * GUESSES_PER_ROUND}`}`;
+        const streakText = `${isToday && stats.currentStreak >= 3 ? ' - 🔥 ' + stats.currentStreak : ''}`;
+        text.push(`underscordle #${day} - ${scoreText}${streakText}`);
         text.push('');
 
         const grid = gameState.roundGuesses
